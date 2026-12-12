@@ -1,4 +1,8 @@
 import hashlib
+# Imported here so Shinylive fetches them in one parallel batch at startup
+# (it scans only app.py's imports); scipy is left out on purpose.
+import pyarrow  # noqa: F401
+import plotly.graph_objects  # noqa: F401
 import json
 import re
 
@@ -36,6 +40,7 @@ from modules.method_page import (
     sample_cells, snapshot_figure, summary_line, trace_figure,
 )
 from modules.site import SITE, text
+from modules.scipy_lazy import ensure_scipy, scipy_loaded
 
 # Browsers cache style.css by URL, so a changed stylesheet did not reach a
 # browser that had loaded the old one. A hash of the file's contents in the
@@ -322,6 +327,18 @@ ANOTHER_GENE = ' ' + MESSAGES['choose_another_gene']
 
 
 def server(input, output, session):
+
+    # Static site: load scipy in the background once the page is up (see
+    # modules/scipy_lazy.py). The views that use it wait on scipy_ready.
+    scipy_ready = reactive.value(scipy_loaded())
+
+    @reactive.effect
+    async def _load_scipy():
+        with reactive.isolate():
+            if scipy_ready():
+                return
+        await ensure_scipy()
+        scipy_ready.set(True)
 
     # ── Gene pickers (server-side selectize) ──────────────────────────────────
 
@@ -615,6 +632,7 @@ def server(input, output, session):
         # The mode buttons are hidden for the screen's analyses, so a stale
         # 'compare' is only read for the gene analyses.
         elif input.res_mode() == 'compare':
+            req(scipy_ready())
             fig, caption = build_comparison(
                 analysis_values(input.res_compare()), analysis_values(analysis),
                 input.res_compare(), analysis, res_cell_type(), fdr, input.res_n_labels(),
@@ -762,6 +780,7 @@ def server(input, output, session):
 
     @reactive.calc
     def method_bk() -> tuple[float, float]:
+        req(scipy_ready())
         return float(np.exp(input.method_log_b())), float(np.exp(input.method_log_k()))
 
     @reactive.calc

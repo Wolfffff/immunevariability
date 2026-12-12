@@ -1,5 +1,0 @@
-pyarrow
-pandas
-numpy
-scipy
-plotly

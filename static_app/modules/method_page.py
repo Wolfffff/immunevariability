@@ -12,7 +12,7 @@
 
 import numpy as np
 import plotly.graph_objects as go
-from scipy.stats import nbinom, poisson
+from .scipy_lazy import nbinom, poisson
 from shiny import ui
 
 from .data import ct_colors

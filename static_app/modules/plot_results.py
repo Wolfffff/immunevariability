@@ -16,7 +16,7 @@
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from scipy.stats import spearmanr
+from .scipy_lazy import spearmanr
 
 from .data import all_cell_types, ct_colors
 from .plot_theme import MUTED, TEXT, apply_plot_theme
