@@ -1,0 +1,24 @@
+{
+  "name": "immunevariability-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "cd .. && .venv/bin/python web/build/capture_ui.py && .venv/bin/python web/build/export_data.py",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/jquery": "^4.0.1",
+    "@types/node": "^26.6.12",
+    "@types/plotly.js": "^3.0.15",
+    "typescript": "^7.0.2",
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "hyparquet": "^1.35.1",
+    "hyparquet-compressors": "^1.1.5"
+  }
+}

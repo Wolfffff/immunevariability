@@ -1,7 +1,8 @@
-# Build the Shinylive (static) export of static_app/ and deploy it to GitHub Pages
-# on every push to main. Per-sample data is NOT bundled; it is served from
-# a Cloudflare Worker at https://data.immunevariability.org (see cloudflare/deploy_data_worker.sh).
-name: Deploy Shinylive to GitHub Pages
+# Build the TypeScript site (web/) and deploy it to GitHub Pages on every push
+# to main. Python runs only here, at build time: it captures the Shiny app's
+# page markup and exports the data the pages read (web/build/*.py). Per-gene
+# per-sample data is NOT bundled; it is read from https://data.immunevariability.org.
+name: Deploy site to GitHub Pages
 
 on:
   push:
@@ -26,32 +27,38 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
       - name: Install build tools
-        run: pip install shinylive shiny==1.6.0
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install shiny==1.6.0 pandas pyarrow numpy scipy plotly
+          cd web && npm ci
 
-      - name: Set production data URL
-        run: sed -i "s|^DATA_BASE = .*|DATA_BASE = 'https://data.immunevariability.org'|" static_app/modules/data.py
+      - name: Capture page markup and export data
+        run: |
+          .venv/bin/python web/build/capture_ui.py
+          .venv/bin/python web/build/export_data.py
 
-      - name: Export Shinylive site
-        run: shinylive export static_app docs
-
-      - name: Add Home-page shell
-        run: python tools/postprocess_export.py docs
-
-      - name: Slim the plotly wheel
-        run: python tools/slim_plotly.py docs
+      - name: Build
+        run: cd web && npm run build
 
       - name: Add CNAME and .nojekyll
         run: |
-          echo immunevariability.org > docs/CNAME
-          touch docs/.nojekyll
+          echo immunevariability.org > web/dist/CNAME
+          touch web/dist/.nojekyll
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: web/dist
 
   deploy:
     needs: build
