@@ -1,0 +1,11 @@
+# Files that `gcloud run deploy --source .` does not upload to Cloud Build.
+# This file must exist: without it, gcloud falls back to .gitignore rules,
+# and those exclude the data/ files the app needs.
+.gcloudignore
+__pycache__/
+preprocess.py
+preprocess_results.py
+deploy_hf.py
+deploy_cloudrun.sh
+DESIGN.md
+STATUS.md

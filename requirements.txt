@@ -1,0 +1,7 @@
+# Pinned to the versions in the scanalysis environment, where the app was tested.
+shiny==1.6.0
+pandas==2.2.3
+pyarrow==21.0.0
+plotly==6.6.0
+numpy==2.1.3
+scipy==1.14.1

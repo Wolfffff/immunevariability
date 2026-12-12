@@ -1,0 +1,1045 @@
+/* App styles. They follow DESIGN.md's Visual Design Guidelines. The data
+   colors (data/palette.csv and the paper's condition and dataset colors) are
+   the only bright color on screen; the chrome is ink, white and grey. The
+   one decoration is the band under the navbar, which is the cell type
+   palette itself. One border radius, no gradients, no shadows; short
+   transitions on hover and on the sidebar.
+
+   Body text is Noto Sans, the family of the manuscript's figures
+   (notebook_utils.PANEL_RC). Headings are Source Serif 4. Both are linked
+   in app.py's <head>. */
+
+:root {
+  --bg:            #f2f3f5;
+  --surface:       #ffffff;
+  --border:        #dedede;
+  --border-strong: #c4c4c4;
+  --text:          #1f1f1f;
+  /* 5.7:1 on white, so muted text still meets WCAG AA. */
+  --muted:         #5f5f5f;
+  --focus:         #1f1f1f;
+  --selected-bg:   #ececec;
+  /* The navbar and the primary button. */
+  --ink:           #14181d;
+  --on-ink:        #f4f4f4;
+  --on-ink-muted:  #a9adb3;
+  --radius:        4px;
+  --font: 'Noto Sans', 'DejaVu Sans', sans-serif;
+  --font-display: 'Source Serif 4', Georgia, 'DejaVu Serif', serif;
+}
+
+/* ── Base ────────────────────────────────────────────────────────────────── */
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  /* Tabular figures, so numbers line up in tooltips and lists. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* Plotly draws tooltips as SVG text, which does not inherit from body. */
+.js-plotly-plot .hoverlayer text {
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* Every control shows where the keyboard focus is. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.selectize-input.focus,
+.form-check-input:focus-visible,
+.nav-link:focus-visible,
+.accordion-button:focus-visible {
+  outline: 2px solid var(--focus) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+/* ── Navbar ──────────────────────────────────────────────────────────────── */
+
+.navbar {
+  background: var(--ink) !important;
+  box-shadow: none;
+  /* More room below, so the active page's underline stands clear of the
+     palette stripe under the navbar. */
+  padding: 0.55rem 1.25rem 0.85rem;
+}
+
+.navbar .navbar-toggler {
+  border-color: var(--on-ink-muted);
+}
+
+.navbar .navbar-toggler-icon {
+  filter: invert(1);
+}
+
+.navbar-brand {
+  padding: 0;
+  margin-right: 2rem;
+}
+
+.brand-link,
+.brand-link:hover {
+  text-decoration: none;
+}
+
+.brand-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--on-ink);
+  line-height: 1.2;
+}
+
+.brand-subtitle {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--on-ink-muted);
+}
+
+/* The landing page has a navbar entry so it can be shown, but the brand is
+   the link to it. */
+#main_nav .nav-item:has(> .nav-link[data-value="Home"]) {
+  display: none;
+}
+
+.navbar-nav .nav-link {
+  padding: 6px 12px !important;
+  font-size: 0.88rem;
+  color: var(--on-ink-muted) !important;
+  border-bottom: 2px solid transparent;
+}
+
+.navbar-nav .nav-link:hover {
+  color: var(--on-ink) !important;
+}
+
+/* The active page is marked by weight and an underline, not by color alone. */
+.navbar-nav .nav-link.active {
+  color: var(--on-ink) !important;
+  font-weight: 600;
+  border-bottom-color: var(--on-ink);
+  background: none !important;
+}
+
+/* The navbar's bottom border is the nine cell type colors, the palette
+   every plot uses, shown once. modules/landing.py (palette_stripe) writes
+   that rule, since the colors come from palette.csv. */
+
+/* ── Main layout ─────────────────────────────────────────────────────────── */
+
+.main-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  min-height: 0;
+}
+
+.main-panel > .card {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.card-body {
+  padding: 0;
+}
+
+/* ── Plots (modules/plotly_output.py) ────────────────────────────────────── */
+
+.plotly-output {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 400px;
+  position: relative;
+}
+
+.plotly-graph {
+  width: 100%;
+  height: 100%;
+}
+
+/* Shown until plotly.js has loaded and drawn into the div. */
+.plotly-graph:empty::after {
+  content: 'Loading plot';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+/* A message in place of a plot: an empty state or an explanation. */
+.plot-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  height: 100%;
+  padding: 2rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.plot-message p {
+  max-width: 60ch;
+  margin: 0;
+}
+
+/* One plain line above a plot: counts and notes. */
+.plot-caption {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0 0 0.5rem 0;
+  max-width: 100ch;
+}
+
+.plot-heading {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0 0 0.25rem 0;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────────── */
+
+.bslib-sidebar-layout > .sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+.bslib-sidebar-layout > .sidebar > .sidebar-content {
+  padding: 1rem 0.9rem;
+}
+
+/* Open and close in 200 ms, with no overshoot. bslib shows the sidebar's
+   content again only when the transition ends, so the sidebar must keep a
+   transition (see Motion below). */
+.bslib-sidebar-layout {
+  --bslib-sidebar-transition-duration: 200ms;
+  --bslib-sidebar-transition-easing-x: ease;
+  /* The collapse toggle shows no box on hover; its chevron becomes bolder. */
+  --bslib-sidebar-toggle-bg: transparent;
+  /* A narrow resize handle, centred on the sidebar's border. */
+  --bslib-sidebar-resize-handle-width: 8px;
+}
+
+.bslib-sidebar-layout > .collapse-toggle:hover > .collapse-icon {
+  stroke: currentColor;
+  stroke-width: 1.2px;
+}
+
+/* The resize handle shows nothing until the pointer is on it; then the
+   border darkens along its full height. */
+.bslib-sidebar-layout .bslib-sidebar-resize-handle {
+  left: -5px;
+}
+
+.bslib-sidebar-layout .bslib-sidebar-resize-handle .resize-indicator,
+.bslib-sidebar-layout .bslib-sidebar-resize-handle:hover .resize-indicator,
+.bslib-sidebar-layout .bslib-sidebar-resize-handle:active .resize-indicator,
+.bslib-sidebar-layout.sidebar-resizing > .bslib-sidebar-resize-handle .resize-indicator {
+  top: 0;
+  right: 3px;
+  width: 2px;
+  height: 100%;
+  transform: none;
+  border-radius: 0;
+  opacity: 0;
+  background-color: var(--text);
+}
+
+.bslib-sidebar-layout .bslib-sidebar-resize-handle:hover .resize-indicator,
+.bslib-sidebar-layout .bslib-sidebar-resize-handle:focus-visible .resize-indicator,
+.bslib-sidebar-layout.sidebar-resizing > .bslib-sidebar-resize-handle .resize-indicator {
+  opacity: 1;
+}
+
+/* Links that act as buttons in a sidebar (All / None, Draw new cells):
+   bold on hover, no outline or box. */
+.bslib-sidebar-layout > .sidebar a.action-button:hover,
+.bslib-sidebar-layout > .sidebar .toggle-row a:hover {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bslib-sidebar-layout > .sidebar .control-label,
+.bslib-sidebar-layout > .sidebar label.control-label {
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+/* Sections are separated by a heading and space, not by cards. */
+.sidebar-section {
+  padding: 0 0 0.75rem 0;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.sidebar-section-title {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.4rem;
+}
+
+.sidebar-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0.25rem 0 0 0;
+  max-width: 80ch;
+}
+
+/* ── Inputs ──────────────────────────────────────────────────────────────── */
+
+.form-control,
+.form-select,
+.selectize-input,
+.shiny-input-container input[type="text"],
+.shiny-input-container input[type="number"],
+.shiny-input-container textarea {
+  border-radius: var(--radius) !important;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 0.85rem;
+  color: var(--text);
+  box-shadow: none !important;
+}
+
+/* The search box inside a selectize is an input[type="text"], so the input
+   rules above would give it its own border, making it look like a second slot. */
+.selectize-input input[type="text"],
+.selectize-input input[type="text"]:focus {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent;
+  border-radius: 0 !important;
+}
+
+/* Selected items of a multi-select: plain bordered chips, so a chip always
+   means "one of several". A single-select shows its value as plain text. */
+.selectize-control.multi .selectize-input .item {
+  background: var(--selected-bg) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: var(--radius) !important;
+  padding: 0 6px !important;
+  font-size: 0.8rem !important;
+  margin: 2px !important;
+}
+
+.selectize-control.single .selectize-input .item {
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.selectize-dropdown {
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  box-shadow: none;
+  font-size: 0.85rem;
+}
+
+.selectize-dropdown .active {
+  background: var(--selected-bg);
+  color: var(--text);
+}
+
+.form-check-input:checked {
+  background-color: var(--text) !important;
+  border-color: var(--text) !important;
+}
+
+.form-check-label {
+  font-size: 0.85rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.shiny-input-checkboxgroup .checkbox,
+.shiny-input-radiogroup .radio {
+  margin: 2px 0;
+}
+
+/* Range sliders (ionRangeSlider) */
+.irs--shiny .irs-bar,
+.irs--shiny .irs-single,
+.irs--shiny .irs-from,
+.irs--shiny .irs-to {
+  background: var(--text) !important;
+  color: #fff;
+}
+
+.irs--shiny .irs-handle > i:first-child {
+  background: var(--text) !important;
+}
+
+.irs--shiny .irs-line {
+  background: var(--border);
+}
+
+/* ── All / None links ────────────────────────────────────────────────────── */
+
+.toggle-row {
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+
+.toggle-row a {
+  color: var(--muted);
+}
+
+.toggle-row a:hover {
+  color: var(--text);
+}
+
+/* Label on the left, All / None on the right, on one line above the boxes. */
+.filter-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.filter-header .control-label,
+.filter-header .toggle-row {
+  margin-bottom: 0;
+}
+
+/* ── Dataset checkbox groups ─────────────────────────────────────────────── */
+
+/* Each cohort type is a small heading with its own all / none on the right,
+   over its datasets' boxes. */
+.ds-group {
+  margin-bottom: 8px;
+}
+
+.ds-group-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.ds-group-header .toggle-row {
+  margin-bottom: 0;
+}
+
+.ds-group-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ds-group .shiny-input-checkboxgroup {
+  margin-bottom: 0;
+}
+
+/* Shiny pulls a label-less group's options up by 10px, which put the first
+   box over its group's heading. */
+.ds-group .shiny-input-checkboxgroup label ~ .shiny-options-group {
+  margin-top: 0;
+}
+
+/* ── Cell type colored squares ───────────────────────────────────────────── */
+
+.ct-swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* ── Accordion (Display options) ─────────────────────────────────────────── */
+
+.accordion {
+  --bs-accordion-border-color: var(--border);
+  --bs-accordion-border-radius: var(--radius);
+  --bs-accordion-inner-border-radius: var(--radius);
+  --bs-accordion-active-bg: var(--surface);
+  --bs-accordion-active-color: var(--text);
+  --bs-accordion-btn-focus-box-shadow: none;
+}
+
+.accordion-button {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text) !important;
+  background: var(--surface) !important;
+  padding: 0.5rem 0.75rem;
+  box-shadow: none !important;
+}
+
+.accordion-body {
+  padding: 0.6rem 0.75rem 0.75rem;
+}
+
+/* ── Look up a gene ────────────────────────────────────────────────────────── */
+
+.gene-summary {
+  margin-bottom: 0.75rem;
+  max-width: 100ch;
+}
+
+.gene-summary h2 {
+  font-family: var(--font);
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 0.25rem 0;
+}
+
+.gene-facts {
+  padding-left: 1.1rem;
+  margin-bottom: 0.35rem;
+}
+
+.bslib-sidebar-layout > .main > .bslib-grid {
+  margin-bottom: 0.75rem;
+}
+
+/* ── Landing page (modules/landing.py) ───────────────────────────────────── */
+
+/* The tool pages fill the window; the landing and Datasets pages scroll
+   inside it. They are found by their content, not by name, because the
+   page names come from site.toml. bslib puts a 20 px margin above every tab pane; above a pane
+   that scrolls it shows as a grey strip under the navbar that the content
+   disappears into, so the space goes inside the pane instead, where it
+   scrolls away with the content. */
+.tab-content > .tab-pane.active:has(> .landing-page),
+.tab-content > .tab-pane.active:has(> .datasets-page) {
+  margin-top: 0 !important;  /* outranks bslib's more specific rule */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* The landing page still scrolls (wheel, touch, keys), but shows no
+   scrollbar beside the field. */
+.tab-content > .tab-pane.active:has(> .landing-page) {
+  scrollbar-width: none;
+}
+
+.tab-content > .tab-pane.active:has(> .landing-page)::-webkit-scrollbar {
+  display: none;
+}
+
+/* Bootstrap's container-fluid pads the page by 0.75rem on each side; on the
+   landing page that left an empty strip right of the field, which the
+   scrollbar used to cover. */
+.container-fluid:has(> .tab-content > .tab-pane.active > .landing-page) {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.tab-content > .tab-pane.active:has(> .datasets-page) {
+  padding-top: 20px;
+}
+
+/* The first screen: the heading and page links on the left, beside the field
+   of results (modules/landing_field.py, www/field.js). On a wide screen
+   www/field.js makes the field taller than the block, down to just above the
+   findings boxes, so the block does not clip it. */
+.landing-top {
+  position: relative;
+}
+
+.landing-field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.landing-field canvas {
+  display: block;
+}
+
+.landing-intro {
+  position: relative;
+  z-index: 1;
+  max-width: calc(660px + max(1.5rem, 6vw));
+  padding: 3rem 1.5rem 3rem max(1.5rem, 6vw);
+}
+
+.landing {
+  position: relative;
+  z-index: 1;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 1.5rem 4rem;
+}
+
+/* The sections below the page links: what variability is, and the
+   findings. */
+.landing-section {
+  margin-top: 3.5rem;
+}
+
+.section-note {
+  margin: 1.25rem 0 0;
+}
+
+/* The name of the hovered point: one quiet line beside it, on a veil of
+   the page color, with no border. */
+.field-tip {
+  position: absolute;
+  z-index: 2;
+  padding: 0.1rem 0.35rem;
+  background: rgba(242, 243, 245, 0.82);
+  border-radius: var(--radius);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.field-tip[hidden] {
+  display: none;
+}
+
+.field-tip-gene {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.landing-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 2.8rem);
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 0 0 0.4rem;
+  text-wrap: balance;
+}
+
+.landing-subtitle {
+  color: var(--muted);
+  margin: 0 0 1.25rem;
+}
+
+.landing-lede {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 40em;
+  margin: 0 0 0.75rem;
+}
+
+/* The paper link is the landing page's one button: filled with the
+   navbar's ink, with an arrow that steps forward on hover. */
+.landing-paper {
+  margin: 1.5rem 0 0;
+}
+
+.paper-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1.25rem;
+  background: var(--ink);
+  color: var(--on-ink);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+
+.paper-button:hover,
+.paper-button:focus-visible {
+  background: #2b323b;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.paper-button-arrow {
+  display: inline-block;
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.paper-button:hover .paper-button-arrow {
+  transform: translateX(4px);
+}
+
+/* What the paper found (modules/findings.py): three boxes, a connector, the
+   core box, a connector, two boxes. */
+.findings-row {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.findings-row-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.findings-row-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.findings-box,
+.findings-core {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 0.9rem;
+}
+
+.findings-box h3,
+.findings-core h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0 0 0.3rem;
+}
+
+.findings-box p,
+.findings-core p {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.findings-core {
+  border: 2px solid var(--text);
+  text-align: center;
+  padding: 0.9rem 1.2rem;
+}
+
+.findings-core h3 {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+.findings-core p {
+  max-width: 38em;
+  margin: 0 auto;
+}
+
+.findings-cells {
+  display: block;
+  width: min(100%, 420px);
+  margin: 0 auto 0.5rem;
+}
+
+/* The connectors between the rows (modules/findings.py): three curves
+   joining in one arrow, then one stem splitting in two. Strokes and heads
+   are in the text color; the verb sits on the stem. */
+.findings-flow {
+  position: relative;
+  height: 64px;
+  margin: 0.2rem 0;
+}
+
+.findings-flow svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.findings-flow path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.flow-head {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 10px solid var(--text);
+}
+
+.flow-label {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  padding: 0 0.45rem;
+  background: var(--bg);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.findings-flow-split .flow-label {
+  top: 22px;
+}
+
+/* With the boxes stacked, the connectors are one straight arrow. */
+@media (max-width: 700px) {
+  .findings-row-3,
+  .findings-row-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .findings-flow svg,
+  .findings-flow .flow-head {
+    display: none;
+  }
+
+  .findings-flow::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 10px;
+    border-left: 1.5px solid var(--text);
+  }
+
+  .findings-flow::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 10px solid var(--text);
+  }
+}
+
+/* The pages, as a ruled list: the name is a link, the sentence says what a
+   reader can do there. */
+.page-links {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--text);
+}
+
+.page-link {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1.1rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.page-link:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.page-link-title {
+  font-weight: 600;
+  font-size: 1.05rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.page-link-text {
+  line-height: 1.55;
+}
+
+@media (max-width: 700px) {
+  .page-link {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+/* ── How v is estimated (modules/method_page.py) ─────────────────────────── */
+
+.method-page {
+  max-width: 1200px;
+  padding: 0.5rem 0.25rem 2rem;
+}
+
+.method-steps {
+  max-width: 62em;
+  padding-left: 1.2rem;
+  margin: 0 0 0.75rem;
+  line-height: 1.55;
+}
+
+.method-steps li + li {
+  margin-top: 0.3rem;
+}
+
+.method-summary {
+  background: var(--surface);
+  border-left: 3px solid var(--text);
+  padding: 0.5rem 0.8rem;
+  margin: 0 0 1rem;
+  max-width: 62em;
+}
+
+/* The plots in reading order: one cell over time across the top, then the
+   snapshot and what it says about v side by side. */
+.method-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.method_trace-box {
+  grid-column: 1 / -1;
+}
+
+.method-plot {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.6rem 0.2rem;
+}
+
+.method-plot .plot-message {
+  min-height: 300px;
+}
+
+@media (max-width: 900px) {
+  .method-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Datasets page (modules/datasets_page.py) ─────────────────────────────── */
+
+.datasets-page {
+  max-width: 1400px;
+  padding: 1.25rem 0.25rem 3rem;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 0.75rem;
+}
+
+.datasets-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.datasets-table th,
+.datasets-table td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.datasets-table thead th {
+  font-weight: 600;
+  border-bottom: 1px solid var(--text);
+  white-space: nowrap;
+}
+
+.datasets-table .num {
+  text-align: right;
+}
+
+.datasets-table .cohort-row th {
+  background: var(--bg);
+  font-weight: 600;
+  padding-top: 0.6rem;
+}
+
+.datasets-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ds-name {
+  font-weight: 600;
+}
+
+.cell-note {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────────── */
+
+/* Nothing animates when a filter changes: plots redraw at once. Bootstrap's
+   own transitions (accordion, focus rings) are switched off too. */
+*, *::before, *::after {
+  transition: none !important;
+}
+
+/* The exceptions: links change color on hover, briefly. A
+   class selector outranks the universal one above. */
+.page-link,
+.navbar-nav .nav-link,
+.paper-button {
+  transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease !important;
+}
+
+.paper-button-arrow {
+  transition: transform 0.15s ease !important;
+}
+
+/* The sidebar opens and closes with bslib's own transitions. They must
+   stay on: bslib waits for the transition to end before it shows the
+   sidebar's content again, so with no transition the content never comes
+   back. The duration is 0 until bslib adds .transitioning. */
+.bslib-sidebar-layout {
+  transition: grid-template-columns var(--_transition-easing-x) var(--_transition-duration) !important;
+}
+
+.bslib-sidebar-layout > .main {
+  transition: padding var(--_transition-easing-x) var(--_transition-duration) !important;
+}
+
+.bslib-sidebar-layout > .collapse-toggle > .collapse-icon {
+  transition: transform var(--_toggle-transition-easing) var(--_transition-duration) !important;
+}
+
+.shiny-busy-indicator {
+  color: var(--muted);
+}
+
+/* The busy spinner is the one animation left; it stops for people who ask
+   their system for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after,
+  .page-link, .navbar-nav .nav-link, .paper-button, .paper-button-arrow {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* The sidebar still needs a transition to end (see above), so it gets
+     bslib's shortest one, 5 ms, which reads as no motion. */
+  .bslib-sidebar-layout {
+    --bslib-sidebar-transition-duration: 5ms;
+  }
+}

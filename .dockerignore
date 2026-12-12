@@ -1,0 +1,14 @@
+node_modules
+worker
+wrangler.jsonc
+package*.json
+__pycache__
+*.pyc
+DESIGN.md
+STATUS.md
+preprocess.py
+preprocess_results.py
+deploy_hf.py
+deploy_cloudrun.sh
+.git
+.wrangler

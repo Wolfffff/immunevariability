@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+__pycache__/
+data/*.parquet
+site_data/
+docs/
+.venv/
+!static_app/data/**

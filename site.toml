@@ -1,0 +1,260 @@
+# The words the app shows. Edit them here; no code change is needed.
+# Restart the app (or redeploy) to see a change. modules/site.py reads this file.
+#
+# - Line breaks inside a text do not show: each text is shown as one paragraph.
+# - A word in braces, such as {genes}, is filled in by the app with a number or
+#   a name. Keep it, spelled the same; you can move it within its text.
+# - Do not rename or delete an entry: the app stops at start, naming the entry,
+#   if one is missing.
+#
+# Not here: words inside plots (axis titles, legends, hover text), the labels
+# of the sidebars' controls, and the datasets' papers and links. They stay in
+# the code, beside the data they name.
+
+# The page heading: the navbar brand, the landing page's headline and the
+# browser tab title.
+title = "PBMC Single-Cell Variability"
+
+# One short line under the heading.
+subtitle = ""
+
+# The paragraph under the headline on the landing page.
+lede = """
+How much does a gene's expression vary from one cell to the next within one
+person? This companion shows the variability estimates behind the paper, for
+every gene, in nine immune cell types, across healthy, autoimmune and
+COVID-19 cohorts.
+"""
+
+# A link to the paper. Leave it empty ("") to show no link.
+paper_url = "#"
+paper_link = "Read the paper"
+
+
+# ── Pages ─────────────────────────────────────────────────────────────────────
+# Each page's name (in the navbar, on the landing page and in the browser tab)
+# and the sentence the landing page shows under it: what a reader can do there.
+
+[pages.gs]       # one gene across every published analysis
+name = "Look up a gene"
+description = """
+View a gene's rank among healthy individuals, its change with age, the CRISPRi screen, and how its variability changes in each disease and cell type.
+"""
+
+[pages.res]      # one published analysis, all genes
+name = "Browse an analysis"
+description = """
+Choose an analysis from the paper and see all of its genes at once.
+"""
+
+[pages.tab3]     # one gene's per-sample values, by group
+name = "Compare groups"
+description = """
+Plot one gene's variability in each sample, by dataset, condition, cell type, or against a second gene.
+"""
+
+[pages.tab2]     # log b against log k, one point per sample
+name = "Burst kinetics (per sample)"
+description = """
+Plot burst size against burst frequency for up to five genes.
+"""
+
+[pages.tab1]     # log b against log k, one point per gene median
+name = "Burst kinetics (per gene)"
+description = """
+Plot median burst size against median burst frequency for all genes at once.
+"""
+
+[pages.data]     # the datasets, their papers and their counts
+name = "Datasets"
+description = """
+Information on the {n_datasets} datasets.
+"""
+
+[pages.method]   # the estimator, run live on simulated cells
+name = "How v is estimated"
+description = """
+Set how a gene bursts, and watch the paper's estimator recover v from the snapshot.
+"""
+
+
+# ── Landing page ──────────────────────────────────────────────────────────────
+
+# The flow of the paper's findings. Each text restates a Results sentence of
+# manuscript/main.tex: keep them in step with the paper. The disease arrow
+# says "changes in", not "affects": the paper measures how variability
+# differs in disease, not what it causes.
+[findings]
+heading = "Our results"
+shapes_arrow = "shape"
+core_heading = "Cell-to-cell variability (v)"
+core = """
+The most variable genes in healthy individuals respond to the environment:
+inflammatory and stress responses, such as CXCL2, CXCL3 and EREG. The least
+variable run respiration, led by the electron transport chain.
+"""
+disease_arrow = "changes in"
+note = """
+"""
+
+# What shapes variability: the top row, in this order.
+[[findings.shapes]]
+title = "Regulatory sequence"
+text = """
+Genes with a TATA box in the promoter are more variable. Genes whose 3′ UTR
+lacks the canonical poly(A) signal, AAUAAA, are less variable.
+"""
+
+[[findings.shapes]]
+title = "Transcription regulators"
+text = """
+In a CRISPRi screen of CD4 T cells, knockdowns of SAGA coactivator subunits
+lowered variability across the transcriptome, and knockdowns of
+transcriptional regulators changed it more than other knockdowns.
+"""
+
+[[findings.shapes]]
+title = "Age"
+text = """
+More genes become more variable with age than less, including members of the
+AP-1 transcription factor family. Sex has little effect.
+"""
+
+# How disease changes it: the bottom row, in this order.
+[[findings.disease]]
+title = "Autoimmune disease"
+text = """
+In lupus, rheumatoid arthritis and other autoimmune conditions, more genes
+become more variable than less. The genes that rise in all three are led by
+MHC class I and II antigen presentation.
+"""
+
+[[findings.disease]]
+title = "COVID-19"
+text = """
+Variability rises across the transcriptome, in all nine cell types, but the
+antiviral program becomes more uniform, led by STAT1. The largest rises are
+glucocorticoid targets (TXNIP, ZFP36L2), which may reflect treatment.
+"""
+
+
+# ── How v is estimated ────────────────────────────────────────────────────────
+
+[method]
+# The numbered steps above the plots, in this order.
+steps = [
+  """
+  Each cell makes the mRNA of a gene in bursts: b molecules per burst, k bursts
+  per mRNA lifetime. The mean is bk; variability is v = log b − log k. At the
+  same mean, large rare bursts give high v.
+  """,
+  """
+  An experiment sees one snapshot of many cells and captures only a fraction
+  n/N of the mRNA in each. Capture makes the bursts it sees smaller (b·n/N) but
+  leaves their frequency unchanged, so the model can correct for it.
+  """,
+  """
+  The atlas takes the mean from the snapshot and asks which v best explains its
+  shape. It samples the posterior of v under a negative binomial model, with a weak prior and reports the median v.
+  """,
+]
+plot_trace = "One cell over time"
+plot_snapshot = "The observed and actual mRNA distributions"
+plot_posterior = "Bayesian estimation of v"
+# Under the "Cells sampled" slider.
+cells_hint = ""
+# The line above the plots, in two parts: the true values, then the estimate
+# (or, when too few mRNA were captured, why there is none).
+summary = """
+"""
+summary_estimate = """
+"""
+summary_too_few = """
+"""
+# In place of the posterior plot when there is no estimate.
+too_few = "Too few mRNA captured to estimate v."
+
+
+# ── Datasets ──────────────────────────────────────────────────────────────────
+
+[datasets]
+intro = """
+The {n_datasets} single-cell PBMC datasets used in this paper. Age is the median (range) in years.
+"""
+screen = "Genome-scale CRISPRi perturb-seq in primary naive CD4 T cells"
+
+
+# ── Look up a gene ────────────────────────────────────────────────────────────
+
+[gene]
+heatmap_heading = "Change in variability by disease and cell type"
+heatmap_caption = """
+Click a cell to compare its patients and controls.
+"""
+no_disease_result = "{gene} was not included in any disease analysis."
+open_compare = "Compare groups for {gene}"
+# The facts under the gene's name. Each line is a bold label and its text.
+knockdown_label = "CRISPRi knockdown: "
+knockdown = """
+effect on variability {score}, on mean expression {mu_score} (mean z over
+{genes} genes, {donors} donors)
+"""
+changes_label = "Its knockdown changes the variability of (FDR < {fdr}): "
+changed_by_label = "Variability changed by knockdown of (FDR < {fdr}): "
+no_screen_label = "CRISPRi screen: "
+no_screen = "no results"
+gsea_label = "GSEA terms at FDR < {fdr}: "
+
+
+# ── Browse an analysis: the line above each plot ──────────────────────────────
+
+[analysis]
+all_cell_types = "all cell types"
+no_results = "{analysis} has no results in {where}. Choose another cell type."
+volcano = """
+{analysis}, {where}: {tested} tested; {up} more variable and {down} less
+variable at FDR < {fdr}.
+"""
+# {highlight} is the highlight text below when genes are highlighted, or nothing.
+ranking = """
+"""
+ranking_highlight = ""
+same_analysis = "Choose two different analyses to compare."
+too_few_shared = """
+Fewer than {min_genes} genes are in both analyses in {where}. Choose another
+cell type or analysis.
+"""
+# {where} is ", " and the cell type, or nothing when the analyses have none.
+comparison = """
+Spearman ρ = {rho} over {points} points.
+"""
+shared_controls = """
+
+"""
+knockdowns = """
+{knockdowns} knockdowns scored in CD4 T cells at rest (4 donors). Donors agree
+only weakly on a single knockdown's score, so read one knockdown with caution.
+"""
+no_links = "No (knockdown, gene) link passes FDR < {fdr}. Raise the FDR threshold."
+links = """
+{links} (knockdown, gene) links pass FDR < {fdr} in CD4 T cells at rest. Only
+links that at least 2 donors measured were tested.
+"""
+links_table_cutoff = "Table S4 lists links only up to FDR < {table_fdr}."
+not_in_results = "Not in the paper's results: {genes}."
+click_point = "Click a point to look up that gene."
+
+
+# ── Messages in place of a plot ───────────────────────────────────────────────
+
+[messages]
+no_dataset = "No dataset is ticked. Tick at least one under Dataset."
+no_condition = "No condition is ticked. Tick at least one under Condition."
+no_cell_type = "No cell type is ticked. Tick at least one under Cell type."
+no_points = "No estimates match these filters. Include more conditions, datasets or cell types."
+choose_genes = "Choose up to 5 genes to plot."
+choose_gene = "Choose a gene to plot."
+choose_second_gene = "Choose a second gene to compare against."
+choose_another_gene = "Choose another gene."
+ribosomal_one = "{genes} isn't shown: ribosomal protein genes are excluded."
+ribosomal_many = "{genes} aren't shown: ribosomal protein genes are excluded."

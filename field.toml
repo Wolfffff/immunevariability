@@ -1,0 +1,56 @@
+# Settings of the landing page's field of points: which results it shows,
+# where they sit, and how they are drawn and animated.
+#
+# [points] is read by modules/landing_field.py when the app starts, so a
+# change there needs a server restart. [display] is passed to www/field.js
+# in the page, so a change there needs a restart too (the page is built at
+# start), but no code change. A missing setting stops the app (Python) or the
+# field (the browser console names it).
+
+[points]
+seed = 7                         # the field is the same on every start
+points_per_cell_type = 402       # 1,458 points in all; a multiple of v_bins
+# Which results are worth watching. k is in bursts per mRNA lifetime, and the
+# field shows one lifetime in a few seconds ([display] lifetime_s), so k below
+# 0.1 is about one burst a minute: a point that is dark almost always. The
+# mean is kept low to moderate (about 1.3 to 16 mRNA), so a burst stands out
+# from the points at rest.
+min_k = 0.1
+log_mu_range = [0.3, 2.8]
+max_v_quantile = 0.8             # leave out each cell type's most variable fifth
+v_bins = 3                       # low, middle and high v, equally many points each
+# One region per cell type, in palette order, on a 3 x 3 grid. x and y are
+# fractions of the field's space: x from just right of the text to the
+# window's edge, y from the top to just above the findings boxes. A share of
+# the points stray wider, so the regions blend at their edges.
+region_x = [0.17, 0.5, 0.85]
+region_y = [0.2, 0.5, 0.8]
+region_sd = [0.12, 0.09]         # x and y
+stray_share = 0.25
+stray_sd = [0.25, 0.18]          # x and y
+
+[display]
+# The model's clock and the look of one point.
+lifetime_s = 1.5                   # seconds per mRNA lifetime
+burst_s = 0.5                    # seconds over which a burst's mRNA is made
+rest_radius = 1.2                # px: a point with no mRNA
+area_per_mrna = 0.6              # px^2 (as radius^2) that each mRNA adds
+glow_mrna = 10                   # mRNA at which the halo and opacity are ~63% of full
+halo_px = 8                      # how far the halo reaches past a point with much mRNA
+# The field's extent on a wide screen.
+gap_px = 8                       # the field starts this far right of the text
+fade_px = 160                    # and points fade in over this distance there
+boxes_gap_px = 28                # the field ends this far above the findings boxes
+# Density: the share of points shown, and their size. It falls linearly from
+# 1 at the top to 0 at the bottom, times a linear fall from 1 at the right
+# edge to left_density at the left edge. A point shrinks to min_scale of its
+# size where the density is 0. For more points overall, raise
+# [points] points_per_cell_type.
+left_density = 0.5
+min_scale = 0.45
+# Narrow screens, where the text takes the whole width.
+min_field_px = 160               # less room than this right of the text: points go behind it
+narrow_alpha = 0.25              # opacity factor of points behind the text
+# Hover.
+min_hover_alpha = 0.3            # fainter points are not named
+hover_px = 10                    # how near the pointer must be to name a point
