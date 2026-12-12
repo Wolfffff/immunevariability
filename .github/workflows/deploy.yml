@@ -36,6 +36,12 @@ jobs:
       - name: Export Shinylive site
         run: shinylive export static_app docs
 
+      - name: Add Home-page shell
+        run: python tools/postprocess_export.py docs
+
+      - name: Slim the plotly wheel
+        run: python tools/slim_plotly.py docs
+
       - name: Add CNAME and .nojekyll
         run: |
           echo immunevariability.org > docs/CNAME
