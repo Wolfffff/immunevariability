@@ -64,8 +64,11 @@ export function plotlyUi(fig: Fig, opts: { zoom?: boolean; onClick?: (value: any
   div.className = 'plotly-graph'
   outer.appendChild(div)
   const config = zoom ? D.zoom_config : D.fixed_config
-  // Draw once the element is in the page (the caller inserts it).
-  queueMicrotask(async () => {
+  // Draw once the element is in the page (the caller inserts it). `drawn`
+  // resolves after the first draw, so output.ts can keep the old plot on
+  // screen until the new one is ready.
+  ;(outer as any).drawn = new Promise<void>((resolve) => queueMicrotask(async () => {
+   try {
     const Plotly = await waitForPlotly()
     if (!div.isConnected) await new Promise((r) => requestAnimationFrame(r))
     let gd = await Plotly.newPlot(div, fig.data, fig.layout, config)
@@ -79,7 +82,8 @@ export function plotlyUi(fig: Fig, opts: { zoom?: boolean; onClick?: (value: any
         if (value !== undefined && value !== null) opts.onClick!(value)
       })
     }
-  })
+   } finally { resolve() }
+  }))
   return outer
 }
 

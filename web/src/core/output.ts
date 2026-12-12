@@ -36,6 +36,35 @@ export function withCaption(caption: string, plot: Node): DocumentFragment {
 }
 
 type Content = Node | string | null
+
+/**
+ * Put `content` into `el`. A new plot is drawn in a hidden layer the size of
+ * the output, over the old content, and replaces it only once drawn: no blank
+ * frame, no "Loading plot", no jump in layout on re-render.
+ */
+async function swap(el: HTMLElement, content: Content, stale: () => boolean): Promise<void> {
+  const nodes = content === null ? [] : [content]
+  const plots = content instanceof Node && 'querySelectorAll' in content
+    ? [...(content as ParentNode).querySelectorAll('.plotly-output')] : []
+  if (!plots.length || !el.firstChild) {
+    // A first plot fades in over the reserved space (style in capture_ui.py).
+    plots.forEach((p) => p.classList.add('atlas-fade-in'))
+    el.replaceChildren(...nodes)
+    return
+  }
+  const layer = document.createElement('div')
+  layer.className = 'html-fill-container atlas-swap-layer'
+  layer.setAttribute('style', 'position:absolute;inset:0;display:flex;flex-direction:column;visibility:hidden;pointer-events:none')
+  layer.append(...nodes)
+  const position = el.style.position
+  if (getComputedStyle(el).position === 'static') el.style.position = 'relative'
+  el.append(layer)
+  await Promise.all(plots.map((p) => (p as any).drawn))
+  el.style.position = position
+  if (stale()) { layer.remove(); return }
+  el.replaceChildren(...layer.childNodes)
+  window.dispatchEvent(new Event('resize'))
+}
 interface Output { id: string; deps: Set<string> | null; render: () => Content | Promise<Content>; dirty: boolean; seq: number }
 const outputs: Output[] = []
 
@@ -61,7 +90,7 @@ async function run(o: Output): Promise<void> {
       else { console.error(err); content = h('div', { class: 'shiny-output-error' }, String((err as Error).message ?? err)) }
     }
     if (seq !== o.seq) return
-    el.replaceChildren(...(content === null ? [] : [content]))
+    await swap(el, content, () => seq !== o.seq)
   } finally {
     clearTimeout(busy)
     if (seq === o.seq) el.classList.remove('recalculating')
