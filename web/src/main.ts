@@ -1,9 +1,9 @@
 // Entry point. The page markup is the Shiny app's own (build/capture_ui.py);
 // this replaces its server: inputs, outputs and each page's plots.
-import { initInputs, setSelectizeChoices, updateSelectize } from './core/inputs'
+import { initInputs, onOptionHint, setSelectizeChoices, updateSelectize } from './core/inputs'
 import { refreshVisible } from './core/output'
 import { TAB_NAMES, TAB_DEFAULTS } from './core/constants'
-import { loadGenes } from './core/data'
+import { loadGenes, loadJson, loadOneGene, loadResults } from './core/data'
 
 // Each page's code loads the first time the page is shown.
 const PAGES: Record<string, () => Promise<{ init: () => void }>> = {
@@ -53,9 +53,24 @@ function boot(): void {
   })
   const active = document.querySelector('#main_nav a.nav-link.active')?.getAttribute('data-value')
   if (active) startPage(active)
-  // Warm the browser cache with the code of every page, after first paint.
+  // A gene hovered or highlighted in a per-sample picker starts loading at once.
+  const PER_SAMPLE = new Set(['tab2_genes', 'tab3_gene_y', 'tab3_gene_x'])
+  onOptionHint((id, gene) => { if (PER_SAMPLE.has(id)) loadOneGene(gene).catch(() => {}) })
+
+  // Once this page is up, quietly fetch what the other pages open with: their
+  // code, the parquet reader, their default genes and tables. Not on Save-Data.
   const idle = (window as any).requestIdleCallback ?? ((f: any) => setTimeout(f, 1500))
-  idle(() => Object.values(PAGES).forEach((load) => load().catch(() => {})))
+  if (!(navigator as any).connection?.saveData) idle(() => {
+    Object.values(PAGES).forEach((load) => load().catch(() => {}))
+    const later = [
+      () => loadOneGene(TAB_DEFAULTS.tab3.gene_y), () => loadOneGene(TAB_DEFAULTS.tab2.genes[0]),
+      () => loadResults('effects'), () => loadResults('healthy_ranking'), () => loadJson('gene_sets.json'),
+      () => loadResults('knockdown_scores'), () => loadResults('screen_links'), () => loadResults('go_results'),
+      () => loadResults('per_dataset_effects'), () => loadJson('v_summary/meta.json'),
+    ]
+    // One at a time, so they never compete with what the reader asks for.
+    later.reduce((p, f) => p.then(() => f()).catch(() => {}), Promise.resolve() as Promise<any>)
+  }, { timeout: 4000 })
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot)

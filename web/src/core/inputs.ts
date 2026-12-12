@@ -95,6 +95,14 @@ export function setSelectizeChoices(id: string, choices: string[]): void {
   sz.setValue(keep, true)
 }
 
+// Called with (input id, option value) when an option is hovered or
+// highlighted while typing, so the page can start fetching its data.
+const optionHints: ((id: string, value: string) => void)[] = []
+export function onOptionHint(fn: (id: string, value: string) => void): void { optionHints.push(fn) }
+function hint(id: string, value: string | undefined): void {
+  if (value) for (const fn of optionHints) fn(id, value)
+}
+
 function initSelectize(cfg: HTMLScriptElement): void {
   const id = cfg.dataset.for!
   const el = byId(id) as HTMLSelectElement
@@ -107,6 +115,12 @@ function initSelectize(cfg: HTMLScriptElement): void {
     maxOptions: 1000, ...options,
     plugins: options.plugins ?? (multiple ? ['remove_button'] : []),
     onChange: () => emit(id),
+    onType: () => queueMicrotask(() => hint(id, $(el)[0].selectize.$activeOption?.attr('data-value'))),
+  })
+  const control = el.nextElementSibling as HTMLElement | null
+  control?.addEventListener('mouseover', (e) => {
+    const opt = (e.target as HTMLElement).closest<HTMLElement>('.option[data-value]')
+    if (opt) hint(id, opt.dataset.value)
   })
 }
 
