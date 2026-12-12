@@ -59,7 +59,13 @@ function boot(): void {
 
   // Once this page is up, quietly fetch what the other pages open with: their
   // code, the parquet reader, their default genes and tables. Not on Save-Data.
-  const idle = (window as any).requestIdleCallback ?? ((f: any) => setTimeout(f, 1500))
+  // It waits until the page has loaded and plotly.js has arrived, so it never
+  // takes bandwidth from what this page is still waiting for.
+  const idle = (f: () => void) => {
+    const ric = (window as any).requestIdleCallback ?? ((g: any) => setTimeout(g, 500))
+    const ready = () => (window.Plotly && document.readyState === 'complete' ? ric(f, { timeout: 4000 }) : setTimeout(ready, 250))
+    ready()
+  }
   if (!(navigator as any).connection?.saveData) idle(() => {
     Object.values(PAGES).forEach((load) => load().catch(() => {}))
     const later = [
@@ -70,7 +76,7 @@ function boot(): void {
     ]
     // One at a time, so they never compete with what the reader asks for.
     later.reduce((p, f) => p.then(() => f()).catch(() => {}), Promise.resolve() as Promise<any>)
-  }, { timeout: 4000 })
+  })
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot)
