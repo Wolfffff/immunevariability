@@ -1,0 +1,9 @@
+node_modules/
+dist/
+public/data/
+public/lib/
+public/*.js
+public/*.css
+index.html
+/golden/
+src/generated/
