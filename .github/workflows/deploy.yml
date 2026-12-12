@@ -1,6 +1,6 @@
 # Build the Shinylive (static) export of static_app/ and deploy it to GitHub Pages
 # on every push to main. Per-sample data is NOT bundled; it is served from
-# Cloudflare R2 at https://data.immunevariability.org (see cloudflare/upload_data.sh).
+# a Cloudflare Worker at https://data.immunevariability.org (see cloudflare/deploy_data_worker.sh).
 name: Deploy Shinylive to GitHub Pages
 
 on:
