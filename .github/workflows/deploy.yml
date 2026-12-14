@@ -38,7 +38,7 @@ jobs:
       - name: Install build tools
         run: |
           python -m venv .venv
-          .venv/bin/pip install shiny==1.6.0 pandas pyarrow numpy scipy plotly
+          .venv/bin/pip install shiny==1.6.0 plotly==6.6.0 pandas==2.2.3 pyarrow==21.0.0 numpy==2.1.3 scipy==1.14.1
           cd web && npm ci
 
       - name: Capture page markup and export data
